@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ювелирный магазин</title>
+
+  <!-- React CDN -->
+  <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <style>
+    body {
+      margin: 0;
+      background: #fafafa;
+    }
+
+    .jewelry-shop {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 20px;
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: #fafafa;
+      color: #333;
+    }
+
+    .shop-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 30px;
+      flex-wrap: wrap;
+      gap: 20px;
+    }
+
+    .shop-header h1 {
+      font-size: 2.1rem;
+      font-weight: 600;
+      margin: 0;
+      color: #1a1a1a;
+    }
+
+    .search-bar {
+      display: flex;
+      max-width: 400px;
+      width: 100%;
+    }
+
+    .search-bar input {
+      flex: 1;
+      padding: 12px 16px;
+      border: 1px solid #ddd;
+      border-radius: 8px 0 0 8px;
+      font-size: 1rem;
+    }
+
+    .search-bar button {
+      padding: 0 20px;
+      background: #d4af37;
+      color: white;
+      border: none;
+      border-radius: 0 8px 8px 0;
+      cursor: pointer;
+      font-size: 1.1rem;
+    }
+
+    .category-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 24px;
+      border-bottom: 1px solid #eee;
+      padding-bottom: 12px;
+    }
+
+    .tab {
+      padding: 10px 20px;
+      background: #f5f5f5;
+      border: none;
+      border-radius: 30px;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: all 0.25s;
+    }
+
+    .tab.active {
+      background: #d4af37;
+      color: white;
+      font-weight: 600;
+    }
+
+    .price-filter {
+      background: white;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+      max-width: 400px;
+      margin-bottom: 40px;
+    }
+
+    .price-inputs {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 16px 0;
+    }
+
+    .price-inputs input {
+      width: 100px;
+      padding: 10px;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      text-align: center;
+    }
+
+    .apply-btn {
+      background: #d4af37;
+      color: white;
+      border: none;
+      padding: 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      width: 100%;
+    }
+
+    .products-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 24px;
+    }
+
+    .product-card {
+      background: white;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.08);
+      transition: 0.25s;
+    }
+
+    .product-card:hover {
+      transform: translateY(-8px);
+    }
+
+    .product-image {
+      height: 260px;
+      overflow: hidden;
+    }
+
+    .product-image img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .product-info {
+      padding: 16px;
+      text-align: center;
+    }
+
+    .price {
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: #d4af37;
+    }
+
+    .view-btn {
+      background: #f5f5f5;
+      border: 1px solid #ddd;
+      padding: 10px 20px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .no-results {
+      grid-column: 1 / -1;
+      text-align: center;
+      font-size: 1.3rem;
+      color: #777;
+      padding: 60px 0;
+    }
+  </style>
+</head>
+<body>
+
+<div id="root"></div>
+
+<script type="text/babel">
+
+const { useState } = React;
+
+const products = [
+  { id: 1, category: 'Кольцо', image: 'https://images.unsplash.com/photo-1605100804763-247f67b3557e?w=500', price: 2500, title: 'Классическое золотое кольцо' },
+  { id: 2, category: 'Серьги', image: 'https://images.unsplash.com/photo-1611590027211-b954fd027b51?w=500', price: 1800, title: 'Серьги с бриллиантами' },
+  { id: 3, category: 'Браслеты', image: 'https://images.unsplash.com/photo-1611590027074-672d6d4d67ab?w=500', price: 3200, title: 'Тонкий браслет' },
+  { id: 4, category: 'Кольцо', image: 'https://images.unsplash.com/photo-1605100804763-247f67b3557e?w=500', price: 4100, title: 'Помолвочное кольцо' },
+];
+
+const categories = ['Все','Кольцо','Серьги','Браслеты'];
+
+function JewelryShop() {
+  const [activeCategory, setActiveCategory] = useState('Все');
+  const [minPrice, setMinPrice] = useState(0);
+  const [maxPrice, setMaxPrice] = useState(5000);
+
+  const filteredProducts = products.filter((product) => {
+    const inCategory = activeCategory === 'Все' || product.category === activeCategory;
+    const inPrice = product.price >= minPrice && product.price <= maxPrice;
+    return inCategory && inPrice;
+  });
+
+  return (
+    <div className="jewelry-shop">
+      <header className="shop-header">
+        <h1>Ювелирный магазин</h1>
+        <div className="search-bar">
+          <input placeholder="Поиск..." />
+          <button>🔍</button>
+        </div>
+      </header>
+
+      <div className="category-tabs">
+        {categories.map(cat => (
+          <button
+            key={cat}
+            className={`tab ${activeCategory === cat ? 'active' : ''}`}
+            onClick={() => setActiveCategory(cat)}
+          >
+            {cat}
+          </button>
+        ))}
+      </div>
+
+      <div className="price-filter">
+        <div>Цена: {minPrice} — {maxPrice} $</div>
+
+        <div className="price-inputs">
+          <input type="number" value={minPrice} onChange={(e)=>setMinPrice(Number(e.target.value))}/>
+          —
+          <input type="number" value={maxPrice} onChange={(e)=>setMaxPrice(Number(e.target.value))}/>
+        </div>
+
+        <button className="apply-btn">Применить</button>
+      </div>
+
+      <div className="products-grid">
+        {filteredProducts.length > 0 ? (
+          filteredProducts.map(product => (
+            <div key={product.id} className="product-card">
+              <div className="product-image">
+                <img src={product.image} alt={product.title}/>
+              </div>
+              <div className="product-info">
+                <h3>{product.title}</h3>
+                <p className="price">{product.price} $</p>
+                <button className="view-btn">Посмотреть</button>
+              </div>
+            </div>
+          ))
+        ) : (
+          <p className="no-results">Ничего не найдено</p>
+        )}
+      </div>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<JewelryShop />);
+
+</script>
+
+</body>
+</html>
